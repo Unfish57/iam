@@ -1,0 +1,22 @@
+# IDEA 的工作目录统一设为仓库根目录。此配置仅用于回环网络。
+spring:
+  config:
+    import:
+      - 'file:./.env.nacos[.properties]'
+      - 'classpath:nacos-local.yml'
+  cloud:
+    nacos:
+      config:
+        enabled: true
+        server-addr: 127.0.0.1:18848
+        username: nacos
+        password: ${NACOS_PASSWORD}
+      discovery:
+        enabled: true
+        ip: 127.0.0.1
+        server-addr: 127.0.0.1:18848
+        username: nacos
+        password: ${NACOS_PASSWORD}
+iam:
+  rpc:
+    secret: ${IAM_RPC_SECRET}

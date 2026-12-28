@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
+<title id="title">IAM 双实例负载均衡与受控停机切换</title>
+<desc id="desc">IAM B 签发令牌并写入共享会话。订单服务从 Nacos 订阅 A 和 B。B 下线后，订单服务选用 A，原令牌仍然有效，导出权限仍按角色检查。</desc>
+<defs>
+<marker id="send" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#5046d9"/></marker>
+<marker id="reply" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#087e78"/></marker>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#192949}
+.actor{font-size:21px;font-weight:700}
+.phase{font-weight:700;fill:#4338ca;text-anchor:start}
+.request{stroke:#5046d9;stroke-width:2;marker-end:url(#send)}
+.response{stroke:#087e78;stroke-width:2;stroke-dasharray:7 5;marker-end:url(#reply)}
+.return{fill:#076c68}
+</style>
+</defs>
+<rect width="1000" height="1000" rx="20" fill="#f7f9fd"/>
+<path d="M78 84V975" stroke="#bdc9dd" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="14" y="16" width="128" height="68" rx="12" fill="#fff" stroke="#bdcbe5"/><text class="actor" x="78" y="45">用户端</text><text x="78" y="70" style="fill:#52617c;font-size:16px">原令牌</text>
+<path d="M244 84V975" stroke="#bdc9dd" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="180" y="16" width="128" height="68" rx="12" fill="#fff" stroke="#bdcbe5"/><text class="actor" x="244" y="45">订单服务</text><text x="244" y="70" style="fill:#52617c;font-size:16px">18082</text>
+<path d="M410 84V975" stroke="#bdc9dd" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="346" y="16" width="128" height="68" rx="12" fill="#e1f6f1" stroke="#bdcbe5"/><text class="actor" x="410" y="45">Nacos</text><text x="410" y="70" style="fill:#52617c;font-size:16px">注册中心</text>
+<path d="M576 84V975" stroke="#bdc9dd" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="512" y="16" width="128" height="68" rx="12" fill="#eeedff" stroke="#bdcbe5"/><text class="actor" x="576" y="45">IAM A</text><text x="576" y="70" style="fill:#52617c;font-size:16px">18081</text>
+<path d="M742 84V529" stroke="#bdc9dd" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="678" y="16" width="128" height="68" rx="12" fill="#eeedff" stroke="#bdcbe5"/><text class="actor" x="742" y="45">IAM B</text><text x="742" y="70" style="fill:#52617c;font-size:16px">18083</text>
+<path d="M914 84V975" stroke="#bdc9dd" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="850" y="16" width="128" height="68" rx="12" fill="#e1f6f1" stroke="#bdcbe5"/><text class="actor" x="914" y="45">Redis</text><text x="914" y="70" style="fill:#52617c;font-size:16px">共享会话</text>
+<rect x="16" y="99" width="968" height="38" rx="8" fill="#eae9ff"/><text class="phase" x="35" y="125">01　双实例在线 · 订单服务按请求选择 IAM 实例</text>
+<path class="request" d="M244 174H410"/><text class="" x="327" y="164" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">订阅 IAM</text>
+<path class="response" d="M410 211H244"/><text class="return" x="327" y="201" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">可用实例 A、B</text>
+<path class="request" d="M78 249H742"/><text class="" x="410" y="239" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">向 B 提交登录请求</text>
+<path class="request" d="M742 285H914"/><text class="" x="828" y="275" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">保存会话</text>
+<path class="response" d="M742 321H78"/><text class="return" x="410" y="311" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">返回 B 签发的 JWT</text>
+<path class="request" d="M78 360H244"/><text class="" x="161" y="350" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">多次请求订单</text>
+<path class="request" d="M244 396H576"/><text class="" x="410" y="386" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">鉴权请求 → A</text>
+<path class="request" d="M244 432H742"/><text class="" x="493" y="422" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">另一次鉴权请求 → B</text>
+<rect x="16" y="451" width="968" height="38" rx="8" fill="#eae9ff"/><text class="phase" x="35" y="477">02　正常停止 B · Nacos 通知订单服务更新实例列表</text>
+<path class="request" d="M742 527H410"/><text class="" x="576" y="517" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">B 注销实例</text>
+<path d="M732 517l20 20m0 -20l-20 20" stroke="#be4c21" stroke-width="4"/><text x="818" y="534" style="fill:#a83b11">B 已下线</text>
+<path class="response" d="M410 570H244"/><text class="return" x="327" y="560" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">仅剩实例 A</text>
+<rect x="16" y="594" width="968" height="38" rx="8" fill="#eae9ff"/><text class="phase" x="35" y="620">03　原令牌继续使用 · 订单服务选择 A 完成鉴权</text>
+<path class="request" d="M78 671H244"/><text class="" x="161" y="661" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">持原令牌导出</text>
+<path class="request" d="M244 710H576"/><text class="" x="410" y="700" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">转发原令牌、应用编码和服务凭证</text>
+<path class="request" d="M576 749H914"/><text class="" x="745" y="739" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">用共享密钥验签后查询会话</text>
+<path class="response" d="M914 788H576"/><text class="return" x="745" y="778" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">会话仍有效</text>
+<path class="response" d="M576 827H244"/><text class="return" x="410" y="817" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">返回用户身份与应用权限</text>
+<rect x="92" y="848" width="304" height="40" rx="9" fill="#eeedff" stroke="#bab5fa"/><text x="244" y="874">订单服务检查读取和导出权限</text>
+<path class="response" d="M244 940H78"/><text class="return" x="161" y="930" style="paint-order:stroke;stroke:#f7f9fd;stroke-width:5px;stroke-linejoin:round">返回导出结果</text>
+<rect x="455" y="850" width="508" height="112" rx="12" fill="#fff" stroke="#bdcbe5"/>
+<text x="709" y="883" style="fill:#076c68;font-weight:700">管理员 · 200　允许导出 CSV</text>
+<text x="709" y="915" style="fill:#a83b11;font-weight:700">报表读者 · 403　仍无导出权限</text>
+<text x="709" y="945">退出后再用旧令牌访问 · 401</text>
+</svg>

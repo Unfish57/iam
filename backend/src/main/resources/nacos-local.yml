@@ -1,0 +1,4 @@
+# 先加载本机凭证，再解析依赖凭证的远端配置。
+spring:
+  config:
+    import: 'nacos:iam-service.yaml?group=IAM_LOCAL&refreshEnabled=true'

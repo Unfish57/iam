@@ -1,0 +1,71 @@
+server:
+  address: 127.0.0.1
+  port: 18081
+spring:
+  application:
+    name: iam-service
+  profiles:
+    active: local
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+        import-check:
+          enabled: false
+  datasource:
+    url: jdbc:mysql://127.0.0.1:13316/iam?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
+    username: iam
+    password: ${IAM_DB_PASSWORD:iam-local-only}
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 16389
+mybatis-plus:
+  global-config:
+    # 联合主键的关联表仅实现 Mapper，防止注入不适用的单主键方法。
+    super-mapper-class: com.baomidou.mybatisplus.core.mapper.BaseMapper
+  mapper-locations: classpath*:mapper/**/*.xml
+security:
+  xss:
+    enabled: true
+  ignore:
+    whites: [/actuator/health, /api/v1/auth/login, /api/v1/auth/sendOtpSms]
+  captcha:
+    enabled: true
+token:
+  effective-time: 60
+  refresh-time: 15
+aes:
+  key: IamLocalDemoKey1
+  iv: IamLocalDemoIv01
+sms:
+  active:
+    static-code: '123456'
+    inactive-env: local
+  code:
+    effective-time: 5
+    limit-time: 1
+    sign: ''
+    template-code: ''
+    accessk-key-id: ''
+    secret-key: ''
+iam:
+  storage:
+    minio:
+      endpoint: ${IAM_MINIO_ENDPOINT:http://127.0.0.1:19000}
+      access-key: ${IAM_MINIO_ACCESS_KEY:iam-local}
+      secret-key: ${IAM_MINIO_SECRET_KEY:iam-local-files-only}
+      bucket: ${IAM_MINIO_BUCKET:iam-private}
+      create-bucket: true
+  rpc:
+    secret: ${IAM_RPC_SECRET:}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

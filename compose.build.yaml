@@ -1,0 +1,86 @@
+name: iam-build
+x-builder: &builder
+  user: "${BUILD_UID:-1000}:${BUILD_GID:-1000}"
+  environment:
+    HOME: /tmp
+    XDG_CACHE_HOME: /pnpm-cache/metadata
+    MAVEN_CONFIG: /tmp/.m2
+  working_dir: /tmp/build
+
+services:
+  java-build:
+    <<: *builder
+    build: ./deploy/maven
+    volumes:
+      - ./pom.xml:/src/pom.xml:ro
+      - ./target/maven-cache:/tmp/.m2/repository
+      - ./LICENSE:/src/LICENSE:ro
+      - ./THIRD_PARTY_NOTICES.md:/src/THIRD_PARTY_NOTICES.md:ro
+      - ./LICENSES:/src/LICENSES:ro
+      - ./backend/pom.xml:/src/backend/pom.xml:ro
+      - ./backend/src:/src/backend/src:ro
+      - ./iam-common/pom.xml:/src/iam-common/pom.xml:ro
+      - ./iam-common/src:/src/iam-common/src:ro
+      - ./iam-client/pom.xml:/src/iam-client/pom.xml:ro
+      - ./iam-client/src:/src/iam-client/src:ro
+      - ./examples/orders/pom.xml:/src/examples/orders/pom.xml:ro
+      - ./examples/orders/src:/src/examples/orders/src:ro
+      - ${BUILD_OUTPUT:-./target/stack-build}/iam:/output/iam
+      - ${BUILD_OUTPUT:-./target/stack-build}/orders:/output/orders
+    command:
+      - sh
+      - -ec
+      - |
+        cd /tmp && mkdir -p project && cd project
+        cp -R /src/. .
+        mvn -B -ntp -Duser.home=/tmp -Daether.transport.http.retryHandler.count=5 -Dmaven.repo.local=/tmp/.m2/repository package
+        cp backend/target/iam-service-*.jar /output/iam/
+        cp examples/orders/target/orders-example-*.jar /output/orders/
+  web-build:
+    <<: *builder
+    build:
+      context: ./deploy/node
+      target: builder
+    volumes:
+      - ./target/pnpm-cache:/pnpm-cache
+      - ./frontend/package.json:/src/package.json:ro
+      - ./LICENSE:/src/LICENSE:ro
+      - ./THIRD_PARTY_NOTICES.md:/src/THIRD_PARTY_NOTICES.md:ro
+      - ./LICENSES:/src/LICENSES:ro
+      - ./frontend/pnpm-workspace.yaml:/src/pnpm-workspace.yaml:ro
+      - ./frontend/pnpm-lock.yaml:/src/pnpm-lock.yaml:ro
+      - ./frontend/config:/src/config:ro
+      - ./frontend/routes:/src/routes:ro
+      - ./frontend/src:/src/src:ro
+      - ./frontend/public:/src/public:ro
+      - ./frontend/scripts:/src/scripts:ro
+      - ./frontend/jsconfig.json:/src/jsconfig.json:ro
+      - ${BUILD_OUTPUT:-./target/stack-build}/web:/output
+    command:
+      - sh
+      - -ec
+      - |
+        cd /tmp && mkdir -p project && cd project
+        cp -R /src/. .
+        pnpm install --frozen-lockfile --ignore-scripts --prefer-offline --store-dir /pnpm-cache
+        UMI_ENV=production node_modules/.bin/max build
+        cp -R LICENSE THIRD_PARTY_NOTICES.md LICENSES dist/
+        cp -R dist/. /output/
+  oidc-build:
+    <<: *builder
+    build:
+      context: ./deploy/node
+      target: builder
+    volumes:
+      - ./identity/package.json:/src/package.json:ro
+      - ./target/pnpm-cache:/pnpm-cache
+      - ./identity/pnpm-lock.yaml:/src/pnpm-lock.yaml:ro
+      - ${BUILD_OUTPUT:-./target/stack-build}/oidc:/output
+    command:
+      - sh
+      - -ec
+      - |
+        cd /tmp && mkdir -p project && cd project
+        cp /src/* .
+        pnpm install --prod --frozen-lockfile --ignore-scripts --prefer-offline --store-dir /pnpm-cache
+        cp -R node_modules/. /output/

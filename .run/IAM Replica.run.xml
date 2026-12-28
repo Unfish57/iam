@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="IAM Replica" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.iam.gateway.IamGatewayApplication" />
+    <module name="iam-service" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="PROGRAM_PARAMETERS" value="--spring.profiles.active=local-nacos --server.port=18083" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

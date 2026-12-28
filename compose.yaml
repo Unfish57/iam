@@ -1,0 +1,36 @@
+name: iam-local
+services:
+  minio:
+    build: ./deploy/storage
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: ${IAM_MINIO_ACCESS_KEY:-iam-local}
+      MINIO_ROOT_PASSWORD: ${IAM_MINIO_SECRET_KEY:-iam-local-files-only}
+    volumes: [minio-data:/data]
+    ports: ['127.0.0.1:19000:9000']
+  mysql:
+    build: ./deploy/mysql
+    environment:
+      MYSQL_DATABASE: iam
+      MYSQL_USER: iam
+      MYSQL_PASSWORD: ${IAM_DB_PASSWORD:-iam-local-only}
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+      MYSQL_ROOT_HOST: localhost
+    ports: ['127.0.0.1:13316:3306']
+    volumes:
+      - mysql84-data:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', "MYSQL_PWD=$$MYSQL_PASSWORD mysql -uiam iam -e 'select 1 from sys_user'"]
+      interval: 5s
+      retries: 25
+  redis:
+    build: ./deploy/redis
+    ports: ['127.0.0.1:16389:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 10
+volumes:
+  minio-data:
+  mysql84-data:

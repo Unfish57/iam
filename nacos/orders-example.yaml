@@ -1,0 +1,9 @@
+iam:
+  failover:
+    connect-timeout: 300ms
+    read-timeout: 800ms
+    open-duration: 3s
+logging:
+  level:
+    example.orders: INFO
+    com.iam.verify: INFO

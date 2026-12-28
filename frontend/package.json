@@ -1,0 +1,46 @@
+{
+  "name": "iam-console",
+  "version": "6.0.0",
+  "private": true,
+  "packageManager": "pnpm@11.29.1",
+  "description": "IAM 管理端",
+  "scripts": {
+    "analyze": "cross-env ANALYZE=1 max build",
+    "build": "cross-env UMI_ENV=production max build && node scripts/copy-licenses.js",
+    "build:test": "cross-env UMI_ENV=test max build",
+    "lint": "pnpm run lint:js && pnpm run lint:prettier",
+    "lint:fix": "eslint --fix --cache --ext .js,.jsx,.ts,.tsx ./src ",
+    "lint:js": "eslint --cache --ext .js,.jsx,.ts,.tsx ./src",
+    "lint:prettier": "prettier --check \"**/**.{js,jsx,tsx,ts,less,md,json}\" --end-of-line auto",
+    "prettier": "prettier -c --write \"**/**.{js,jsx,tsx,ts,less,md,json}\"",
+    "start:dev": "cross-env REACT_APP_ENV=dev MOCK=none UMI_ENV=dev max dev",
+    "start:pre": "cross-env REACT_APP_ENV=pre UMI_ENV=dev max dev",
+    "start:test": "cross-env REACT_APP_ENV=test MOCK=none UMI_ENV=dev max dev",
+    "preinstall": "node ./scripts/check-pnpm.js"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not ie <= 10"
+  ],
+  "dependencies": {
+    "@ant-design/icons": "^4.8.1",
+    "@ant-design/pro-components": "^2.6.48",
+    "antd": "^5.13.2",
+    "antd-style": "^3.6.1",
+    "crypto-js": "^4.2.0",
+    "dayjs": "^1.11.13",
+    "react": "^18.3.1",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@umijs/lint": "^4.1.1",
+    "@umijs/max": "^4.1.1",
+    "cross-env": "^7.0.3",
+    "eslint": "^8.56.0",
+    "prettier": "^2.8.8"
+  },
+  "engines": {
+    "node": "^22.13.0 || 24.x"
+  }
+}

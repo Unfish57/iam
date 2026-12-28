@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="938" viewBox="0 0 1000 938" role="img" aria-labelledby="title desc">
+<title id="title">用户登录与订单导出鉴权时序</title>
+<desc id="desc">用户向 IAM 申请验证码并登录，携带令牌请求订单导出。订单服务向 IAM 查询用户身份和应用内权限，再检查读取与导出权限。</desc>
+<defs>
+<marker id="send" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#5046d9"/></marker>
+<marker id="reply" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#087e78"/></marker>
+<style>
+text{font:18px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#192949}
+.actor{font-size:21px;font-weight:700}
+.phase{font-weight:700;fill:#4338ca;text-anchor:start}
+.request{stroke:#5046d9;stroke-width:2;marker-end:url(#send)}
+.response{stroke:#087e78;stroke-width:2;stroke-dasharray:7 5;marker-end:url(#reply)}
+.return{fill:#076c68}
+</style>
+</defs>
+<rect width="1000" height="938" rx="20" fill="#f7f9fd"/>
+<path d="M94 69V915" stroke="#bcc9df" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="20" y="19" width="148" height="50" rx="12" fill="#fff" stroke="#bdcbe5"/><text class="actor" x="94" y="51">用户端</text>
+<path d="M304 69V915" stroke="#bcc9df" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="230" y="19" width="148" height="50" rx="12" fill="#fff" stroke="#bdcbe5"/><text class="actor" x="304" y="51">订单微服务</text>
+<path d="M520 69V915" stroke="#bcc9df" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="446" y="19" width="148" height="50" rx="12" fill="#eeedff" stroke="#bdcbe5"/><text class="actor" x="520" y="51">IAM</text>
+<path d="M726 69V915" stroke="#bcc9df" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="652" y="19" width="148" height="50" rx="12" fill="#e1f6f1" stroke="#bdcbe5"/><text class="actor" x="726" y="51">Redis</text>
+<path d="M910 69V915" stroke="#bcc9df" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="836" y="19" width="148" height="50" rx="12" fill="#e1f6f1" stroke="#bdcbe5"/><text class="actor" x="910" y="51">MySQL</text>
+<rect x="18" y="85" width="964" height="38" rx="8" fill="#eae9ff"/><text class="phase" x="38" y="111">01　登录认证</text>
+<path class="request" d="M94 164H520"/><text class="" x="307" y="154">POST sendOtpSms · 账号和密码</text>
+<path class="request" d="M520 204H910"/><text class="" x="715" y="194">查询账号，供 IAM 校验密码</text>
+<path class="request" d="M520 244H726"/><text class="" x="623" y="234">保存验证码与 uuid</text>
+<path class="response" d="M520 284H94"/><text class="return" x="307" y="274">返回请求标识 uuid</text>
+<path class="request" d="M94 324H520"/><text class="" x="307" y="314">POST login · 账号、密码、验证码与 uuid</text>
+<path class="request" d="M520 364H726"/><text class="" x="623" y="354">取出并删除验证码</text>
+<path class="request" d="M520 404H910"/><text class="" x="715" y="394">验证码通过后查询账号与权限</text>
+<path class="request" d="M520 444H726"/><text class="" x="623" y="434">写入在线会话</text>
+<path class="response" d="M520 484H94"/><text class="return" x="307" y="474">签发并返回 access_token</text>
+<rect x="18" y="505" width="964" height="38" rx="8" fill="#eae9ff"/><text class="phase" x="38" y="531">02　订单导出与权限校验</text>
+<path class="request" d="M94 584H304"/><text class="" x="199" y="574">GET /orders/export</text>
+<path class="request" d="M304 624H520"/><text class="" x="412" y="614">POST getLoginInfo</text>
+<path class="request" d="M520 664H726"/><text class="" x="623" y="654">验签后检查会话</text>
+<path class="request" d="M520 704H910"/><text class="" x="715" y="694">查询应用状态、角色与权限</text>
+<path class="request" d="M520 744H726"/><text class="" x="623" y="734">权限变化时才写回</text>
+<path class="response" d="M520 784H304"/><text class="return" x="412" y="774">返回身份和应用权限</text>
+<rect x="139" y="803" width="330" height="42" rx="8" fill="#eeedff" stroke="#bab5fa"/><text x="304" y="830">订单服务检查读取和导出权限</text>
+<path class="response" d="M304 894H94"/><text class="return" x="199" y="884">200 · 返回 CSV</text>
+<rect x="555" y="553" width="389" height="76" rx="10" fill="#eae9ff"/>
+<text x="750" y="582">用户端携带 Bearer 令牌</text>
+<text x="750" y="606">订单服务转发令牌，附加 demo 和服务凭证</text>
+<rect x="531" y="794" width="413" height="119" rx="10" fill="#fff5ef" stroke="#efd2bf"/>
+<text x="737" y="824" style="font-weight:700;fill:#9a431e">请求被拒绝时</text>
+<text x="737" y="859">401 · 缺少令牌或会话失效</text>
+<text x="737" y="891">403 · 应用未授权或缺少操作权限</text>
+</svg>

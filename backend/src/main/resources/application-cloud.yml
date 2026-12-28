@@ -1,0 +1,46 @@
+server:
+  address: ${IAM_BIND_ADDRESS:127.0.0.1}
+spring:
+  config:
+    import: 'optional:nacos:iam-service.yaml?group=${NACOS_CONFIG_GROUP:DEFAULT_GROUP}&refreshEnabled=true'
+  cloud:
+    nacos:
+      discovery:
+        enabled: true
+        server-addr: ${NACOS_SERVER_ADDR}
+        namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME}
+        password: ${NACOS_PASSWORD}
+      config:
+        enabled: true
+        server-addr: ${NACOS_SERVER_ADDR}
+        namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME}
+        password: ${NACOS_PASSWORD}
+  datasource:
+    url: ${IAM_DB_URL}
+    username: ${IAM_DB_USER}
+    password: ${IAM_DB_PASSWORD}
+  data:
+    redis:
+      host: ${IAM_REDIS_HOST}
+      port: ${IAM_REDIS_PORT:6379}
+      password: ${IAM_REDIS_PASSWORD}
+iam:
+  storage:
+    minio:
+      endpoint: ${IAM_MINIO_ENDPOINT}
+      access-key: ${IAM_MINIO_ACCESS_KEY}
+      secret-key: ${IAM_MINIO_SECRET_KEY}
+      create-bucket: ${IAM_MINIO_CREATE_BUCKET:false}
+  rpc:
+    secret: ${IAM_RPC_SECRET}
+aes:
+  key: ${IAM_AES_KEY}
+  iv: ${IAM_AES_IV}
+sms:
+  code:
+    sign: ${IAM_SMS_SIGN}
+    template-code: ${IAM_SMS_TEMPLATE}
+    accessk-key-id: ${IAM_SMS_ACCESS_KEY}
+    secret-key: ${IAM_SMS_SECRET}

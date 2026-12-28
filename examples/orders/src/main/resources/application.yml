@@ -1,0 +1,70 @@
+server:
+  address: 127.0.0.1
+  port: 18082
+spring:
+  application:
+    name: orders-example
+  cloud:
+    nacos:
+      config:
+        enabled: false
+        import-check:
+          enabled: false
+      discovery:
+        enabled: false
+    # Nacos 已在本地维护实例列表，避免下线后仍使用第二层缓存中的旧地址。
+    loadbalancer:
+      cache:
+        enabled: false
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 2000
+            readTimeout: 4000
+iam:
+  # 仅作用于按服务名寻址的身份查询，审计写入沿用原 Feign 配置。
+  failover:
+    enabled: true
+    connect-timeout: 300ms
+    read-timeout: 800ms
+    open-duration: 3s
+  app:
+    code: demo
+  rpc:
+    secret: ${IAM_RPC_SECRET}
+---
+spring:
+  config:
+    activate:
+      on-profile: '!cloud & !local-nacos'
+  cloud:
+    discovery:
+      client:
+        simple:
+          instances:
+            iam-service:
+              - uri: ${IAM_SERVICE_URI:http://127.0.0.1:18081}
+---
+spring:
+  config:
+    activate:
+      on-profile: cloud
+    import: 'optional:nacos:orders-example.yaml?group=${NACOS_CONFIG_GROUP:DEFAULT_GROUP}&refreshEnabled=true'
+
+  cloud:
+    nacos:
+      config:
+        enabled: true
+        server-addr: ${NACOS_SERVER_ADDR}
+        namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME}
+        password: ${NACOS_PASSWORD}
+      discovery:
+        enabled: true
+        server-addr: ${NACOS_SERVER_ADDR}
+        namespace: ${NACOS_NAMESPACE:}
+        username: ${NACOS_USERNAME}
+        password: ${NACOS_PASSWORD}
+server:
+  address: ${IAM_BIND_ADDRESS:127.0.0.1}

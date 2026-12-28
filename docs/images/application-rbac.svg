@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 884" width="1040" height="884" role="img" aria-labelledby="title desc">
+<title id="title">应用与 RBAC 如何共同决定订单权限</title><desc id="desc">用户通过角色获得入口和操作权限。IAM 按启用的应用编码筛选权限。订单服务要求入口和相应的操作权限同时满足。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#746ade"/></marker></defs>
+<rect x="1" y="1" width="1038" height="882" rx="14" fill="#f6f8fd" stroke="#dce2ef"/>
+<text x="34" y="48" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="30" fill="#5046d9" font-weight="700" text-anchor="start">应用 + RBAC</text>
+<text x="258" y="48" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="27" fill="#182747" font-weight="600" text-anchor="start">从角色授权到订单接口放行</text>
+<text x="34" y="93" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" fill="#182747" font-weight="600" text-anchor="start">01    分配角色与权限</text>
+<text x="1004" y="92" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" fill="#485875" font-weight="400" text-anchor="end">MySQL   /   授权配置</text>
+<rect x="34" y="116" width="180" height="90" rx="14" fill="#fff" stroke="#dce2ef"/>
+<text x="124.0" y="150" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#485875" font-weight="400" text-anchor="middle">用户 · sys_user</text>
+<text x="124.0" y="182" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" fill="#5046d9" font-weight="600" text-anchor="middle">reader</text>
+<rect x="408" y="116" width="200" height="90" rx="14" fill="#fff" stroke="#dce2ef"/>
+<text x="508.0" y="150" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#485875" font-weight="400" text-anchor="middle">角色 · sys_role</text>
+<text x="508.0" y="182" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" fill="#5046d9" font-weight="600" text-anchor="middle">report_reader</text>
+<rect x="804" y="116" width="202" height="90" rx="14" fill="#fff" stroke="#dce2ef"/>
+<text x="905.0" y="150" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#485875" font-weight="400" text-anchor="middle">菜单 · sys_menu</text>
+<text x="905.0" y="182" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" fill="#5046d9" font-weight="600" text-anchor="middle">入口与操作权限</text>
+<text x="311" y="143" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#485875" font-weight="400" text-anchor="middle">sys_user_role</text>
+<path d="M214 161h190" stroke="#746ade" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<text x="311" y="188" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#485875" font-weight="400" text-anchor="middle">多对多</text>
+<text x="705" y="143" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#485875" font-weight="400" text-anchor="middle">sys_role_menu</text>
+<path d="M608 161h190" stroke="#746ade" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<text x="705" y="188" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#485875" font-weight="400" text-anchor="middle">多对多</text>
+<path d="M905 206v79H747v25" stroke="#746ade" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<text x="34" y="258" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" fill="#182747" font-weight="600" text-anchor="start">02    按应用编码筛选</text>
+<rect x="34" y="312" width="305" height="166" rx="14" fill="#fff" stroke="#dce2ef"/>
+<text x="56" y="347" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#485875" font-weight="400" text-anchor="start">应用登记 · sys_application</text>
+<text x="56" y="390" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="23" fill="#5046d9" font-weight="600" text-anchor="start">app_code = demo</text>
+<text x="56" y="426" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#182747" font-weight="400" text-anchor="start">销售报表   /   已启用</text>
+<text x="56" y="456" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" fill="#485875" font-weight="400" text-anchor="start">停用后不再返回应用身份</text>
+<path d="M339 394h152" stroke="#746ade" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<text x="415" y="374" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#5046d9" font-weight="600" text-anchor="middle">编码匹配</text>
+<text x="415" y="425" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#485875" font-weight="400" text-anchor="middle">非外键关联</text>
+<rect x="494" y="312" width="512" height="166" rx="14" fill="#eeecff" stroke="#cecafa"/>
+<text x="518" y="347" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" fill="#5046d9" font-weight="600" text-anchor="start">IAM 返回给 demo 的读者权限</text>
+<text x="518" y="386" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" fill="#08756b" font-weight="600" text-anchor="start">demo</text>
+<text x="844" y="386" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#08756b" font-weight="400" text-anchor="start">可进入应用</text>
+<text x="518" y="418" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" fill="#08756b" font-weight="600" text-anchor="start">demo:report:read</text>
+<text x="844" y="418" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#08756b" font-weight="400" text-anchor="start">可查看报表</text>
+<text x="518" y="456" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" fill="#485875" font-weight="400" text-anchor="start">其他应用的权限留在完整会话中</text>
+<path d="M750 478v68" stroke="#746ade" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<text x="34" y="529" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" fill="#182747" font-weight="600" text-anchor="start">03    订单服务逐次校验</text>
+<rect x="34" y="549" width="972" height="73" rx="14" fill="#192b50" stroke="#192b50"/>
+<text x="520" y="593" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" fill="#fff" font-weight="600" text-anchor="middle">有效会话   +   可信服务请求   +   应用已启用   +   入口权限   +   接口所需的全部操作权限</text>
+<text x="51" y="662" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#485875" font-weight="400" text-anchor="start">订单接口</text>
+<text x="347" y="662" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#485875" font-weight="400" text-anchor="start">需要的权限（均以 demo 为入口）</text>
+<text x="758" y="662" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#485875" font-weight="400" text-anchor="start">读者</text>
+<text x="895" y="662" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#485875" font-weight="400" text-anchor="start">管理员</text>
+<rect x="34" y="678" width="972" height="60" rx="14" fill="#fff" stroke="#dce2ef"/>
+<text x="51" y="716" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" fill="#182747" font-weight="600" text-anchor="start">GET  /orders</text>
+<text x="347" y="716" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" fill="#182747" font-weight="400" text-anchor="start">入口 + read</text>
+<rect x="730" y="688" width="92" height="40" rx="14" fill="#e0f6ef" stroke="none"/>
+<text x="776" y="715" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" fill="#08756b" font-weight="600" text-anchor="middle">200</text>
+<rect x="875" y="688" width="92" height="40" rx="14" fill="#e0f6ef" stroke="none"/>
+<text x="921" y="715" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" fill="#08756b" font-weight="600" text-anchor="middle">200</text>
+<rect x="34" y="748" width="972" height="60" rx="14" fill="#fff" stroke="#dce2ef"/>
+<text x="51" y="786" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" fill="#182747" font-weight="600" text-anchor="start">GET  /orders/export</text>
+<text x="347" y="786" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" fill="#182747" font-weight="400" text-anchor="start">入口 + read + export</text>
+<rect x="730" y="758" width="92" height="40" rx="14" fill="#ffe8eb" stroke="none"/>
+<text x="776" y="785" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" fill="#ad3545" font-weight="600" text-anchor="middle">403</text>
+<rect x="875" y="758" width="92" height="40" rx="14" fill="#e0f6ef" stroke="none"/>
+<text x="921" y="785" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="19" fill="#08756b" font-weight="600" text-anchor="middle">200</text>
+<text x="40" y="852" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#485875" font-weight="400" text-anchor="start">read = demo:report:read      ·      export = demo:report:export      ·      超级管理员拥有 *:*:*</text>
+</svg>

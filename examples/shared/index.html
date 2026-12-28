@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>业务应用</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="client.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <img id="icon" alt="" width="36" height="36" /><strong id="brand"></strong
+        ><a href="/home">我的应用</a><span id="identity"></span><a href="/user/logout">退出登录</a>
+      </nav>
+    </header>
+    <main>
+      <div class="top">
+        <div>
+          <small id="kicker"></small>
+          <h1 id="title"></h1>
+          <p id="context"></p>
+        </div>
+        <div class="buttons">
+          <button id="reload">刷新权限</button
+          ><button class="primary" hidden id="export">导出 CSV ↓</button>
+        </div>
+      </div>
+      <p role="status" id="message">正在获取当前应用的授权…</p>
+      <a hidden id="login" href="/user/login">切换账号</a>
+      <section hidden id="panel">
+        <div id="summary"></div>
+        <div class="grid">
+          <div>
+            <article>
+              <div class="row">
+                <h2 id="chartTitle"></h2>
+                <select id="metric" aria-label="统计指标"></select>
+              </div>
+              <div id="chart"></div>
+            </article>
+            <article>
+              <h2 id="detail"></h2>
+              <div class="table">
+                <table>
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+          <aside>
+            <article class="access">
+              <div class="row">
+                <h2>我的权限</h2>
+                <b class="badge">IAM 已认证</b>
+              </div>
+              <dl>
+                <dt>当前用户</dt>
+                <dd id="user"></dd>
+                <dt>角色编码</dt>
+                <dd id="role"></dd>
+                <dt>应用编码</dt>
+                <dd id="code"></dd>
+              </dl>
+              <div id="grants"></div>
+              <p>权限由 IAM 统一分配。修改角色后，可刷新权限查看结果。</p>
+            </article>
+            <article hidden id="task">
+              <small>出库单 · OUT-260128</small>
+              <h2>无线扫码枪 × 28</h2>
+              <p>A-01-03 库位 · 仅模拟操作，不扣减库存。</p>
+              <div class="buttons">
+                <button id="pick" class="primary">模拟拣货</button
+                ><button id="approve">复核出库</button>
+              </div>
+              <p role="status" id="result"></p>
+            </article>
+            <article id="note">
+              <h2>导出说明</h2>
+              <p id="policy"></p>
+            </article>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

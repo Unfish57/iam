@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iam.data.mapper.SysUserMapper">
+  <resultMap type="com.iam.api.domain.SysUser" id="SysUserResult">
+    <id property="userId" column="user_id" />
+    <result property="deptId" column="dept_id" />
+    <result property="userName" column="user_name" />
+    <result property="nickName" column="nick_name" />
+    <result property="email" column="email" />
+    <result property="phonenumber" column="phonenumber" />
+    <result property="sex" column="sex" />
+    <result property="avatar" column="avatar" />
+    <result property="password" column="password" />
+    <result property="status" column="status" />
+    <result property="delFlag" column="del_flag" />
+    <result property="loginIp" column="login_ip" />
+    <result property="loginDate" column="login_date" />
+    <result property="createBy" column="create_by" />
+    <result property="createTime" column="create_time" />
+    <result property="updateBy" column="update_by" />
+    <result property="updateTime" column="update_time" />
+    <result property="remark" column="remark" />
+    <association property="dept" javaType="com.iam.api.domain.SysDept" resultMap="deptResult" />
+    <collection property="roles" javaType="java.util.List" resultMap="RoleResult" />
+  </resultMap>
+
+  <resultMap id="deptResult" type="com.iam.api.domain.SysDept">
+    <id property="deptId" column="dept_id" />
+    <result property="parentId" column="parent_id" />
+    <result property="deptName" column="dept_name" />
+    <result property="ancestors" column="ancestors" />
+    <result property="orderNum" column="order_num" />
+    <result property="leader" column="leader" />
+    <result property="status" column="dept_status" />
+  </resultMap>
+
+  <resultMap id="RoleResult" type="com.iam.api.domain.SysRole">
+    <id property="roleId" column="role_id" />
+    <result property="roleName" column="role_name" />
+    <result property="appCode" column="app_code" />
+    <result property="roleKey" column="role_key" />
+    <result property="roleSort" column="role_sort" />
+    <result property="dataScope" column="data_scope" />
+    <result property="status" column="role_status" />
+  </resultMap>
+
+  <sql id="selectUserVo">
+    select u.user_id, u.dept_id, u.user_name, u.nick_name, u.email, u.avatar,
+           u.phonenumber, u.password, u.sex, u.status, u.del_flag, u.login_ip,
+           u.login_date, u.create_by, u.create_time, u.update_by, u.update_time, u.remark,
+           d.parent_id, d.ancestors, d.dept_name, d.order_num, d.leader, d.status as dept_status,
+           r.role_id, r.app_code, r.role_name, r.role_key, r.role_sort, r.data_scope, r.status as role_status
+    from sys_user u
+    left join sys_dept d on u.dept_id = d.dept_id
+    left join sys_user_role ur on u.user_id = ur.user_id
+    left join sys_role r on r.role_id = ur.role_id and r.del_flag = '0'
+  </sql>
+
+  <select id="selectUserList" resultMap="SysUserResult">
+    select
+    u.user_id, u.dept_id, u.nick_name, u.user_name, u.email, u.avatar, u.phonenumber, u.sex, u.status, u.del_flag, u.login_ip, u.login_date,
+    u.create_by, u.create_time, u.update_by, u.update_time, u.remark, d.dept_name, d.leader
+    from sys_user u
+    left join sys_dept d on u.dept_id = d.dept_id
+    where u.del_flag = '0'
+    <if test="q.userId != null and q.userId != 0">AND u.user_id = #{q.userId}</if>
+    <if test="q.userName != null and q.userName != ''">AND u.user_name like concat('%', #{q.userName}, '%')</if>
+    <if test="q.status != null and q.status != ''">AND u.status = #{q.status}</if>
+    <if test="q.nickName != null and q.nickName != ''">AND u.nick_name = #{q.nickName}</if>
+    <if test="q.phonenumber != null and q.phonenumber != ''">
+      AND u.phonenumber like concat('%', #{q.phonenumber}, '%')
+    </if>
+    <if test="dates.start != null">AND u.create_time &gt;= #{dates.start}</if>
+    <if test="dates.end != null">
+      AND u.create_time <choose><when test="dates.inclusiveEnd">&lt;=</when><otherwise>&lt;</otherwise></choose> #{dates.end}
+    </if>
+    <if test="q.deptId != null and q.deptId != 0">
+      AND (u.dept_id = #{q.deptId} OR u.dept_id IN ( SELECT t.dept_id FROM sys_dept t WHERE
+      find_in_set(#{q.deptId}, ancestors) ))
+    </if>
+    <if test="!scope.unrestricted">
+      AND (1 = 0
+        <include refid="com.iam.data.mapper.SysDeptMapper.visibleDepartments" />
+        <if test="scope.owner != null">OR u.user_id = #{scope.owner}</if>
+      )
+    </if>
+    order by u.user_id
+  </select>
+
+  <!-- 以账号为分页单位。关系表仅判断授权是否存在，不展开多条角色后再去重。 -->
+  <sql id="roleCandidates">
+    SELECT u.user_id, u.dept_id, u.user_name, u.nick_name, u.email, u.phonenumber, u.status, u.create_time
+    FROM sys_user u
+    WHERE u.del_flag = '0'
+    <if test="q.userName != null and q.userName != ''">AND u.user_name LIKE CONCAT('%', #{q.userName}, '%')</if>
+    <if test="q.phonenumber != null and q.phonenumber != ''">
+      AND u.phonenumber LIKE CONCAT('%', #{q.phonenumber}, '%')
+    </if>
+    <if test="!scope.unrestricted">
+      AND (1 = 0
+        <if test="scope.owner != null">OR u.user_id = #{scope.owner}</if>
+        <if test="scope.department != null or !scope.customRoles.isEmpty()">
+          OR EXISTS (
+            SELECT 1 FROM sys_dept d
+            WHERE d.dept_id = u.dept_id
+              AND (1 = 0 <include refid="com.iam.data.mapper.SysDeptMapper.visibleDepartments" />)
+          )
+        </if>
+      )
+    </if>
+  </sql>
+
+  <sql id="roleAssignment">
+    SELECT 1 FROM sys_user_role ur
+    WHERE ur.user_id = u.user_id AND ur.role_id = #{q.roleId}
+  </sql>
+
+  <select id="selectAllocatedList" resultMap="SysUserResult">
+    <include refid="roleCandidates" />
+    AND EXISTS (<include refid="roleAssignment" />)
+    ORDER BY u.user_id
+  </select>
+
+  <select id="selectUnallocatedList" resultMap="SysUserResult">
+    <include refid="roleCandidates" />
+    AND NOT EXISTS (<include refid="roleAssignment" />)
+    ORDER BY u.user_id
+  </select>
+
+  <select id="selectUserByUserName" parameterType="String" resultMap="SysUserResult">
+    <include refid="selectUserVo" />
+    where u.user_name = #{userName} and u.del_flag = '0'
+  </select>
+
+  <select id="selectUserById" parameterType="Long" resultMap="SysUserResult">
+    <include refid="selectUserVo" />
+    where u.user_id = #{userId} and u.del_flag = '0'
+  </select>
+</mapper>

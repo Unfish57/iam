@@ -1,0 +1,33 @@
+name: iam-qa
+services:
+  minio:
+    build: ../deploy/storage
+    environment:
+      MINIO_ROOT_USER: iam-qa
+      MINIO_ROOT_PASSWORD: iam-qa-disposable
+    ports: ['127.0.0.1:29000:9000']
+    tmpfs:
+      - /data:uid=10001,gid=10001
+  mysql:
+    build: ../deploy/mysql
+    environment:
+      MYSQL_DATABASE: iam
+      MYSQL_USER: iam
+      MYSQL_PASSWORD: ${IAM_DB_PASSWORD:-iam-local-only}
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+      MYSQL_ROOT_HOST: localhost
+    ports: ['127.0.0.1:23316:3306']
+    volumes:
+      - /var/lib/mysql
+      - ../db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', "MYSQL_PWD=$$MYSQL_PASSWORD mysql -uiam iam -e 'select 1 from sys_user'"]
+      interval: 5s
+      retries: 25
+  redis:
+    build: ../deploy/redis
+    ports: ['127.0.0.1:26389:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 10

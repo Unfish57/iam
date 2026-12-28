@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Nacos HA" type="CompoundRunConfigurationType">
+    <toRun name="IAM Discovery" type="Application" />
+    <toRun name="Orders Discovery" type="Application" />
+    <toRun name="IAM Replica" type="Application" />
+    <method v="2" />
+  </configuration>
+</component>

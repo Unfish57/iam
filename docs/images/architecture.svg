@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="526" viewBox="0 0 960 526" role="img" aria-labelledby="title desc">
+  <title id="title">订单微服务通过 Nacos 发现 IAM 双实例</title>
+  <desc id="desc">订单服务和 IAM 向 Nacos 注册。订单服务订阅 IAM 实例列表，通过 OpenFeign 直接调用其中一个实例。两个 IAM 实例共享 Redis 和 MySQL。</desc>
+  <defs>
+    <marker id="call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#5046d9" d="M0 0L10 5L0 10Z"/></marker>
+    <marker id="registry" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#087e78" d="M0 0L10 5L0 10Z"/></marker>
+    <style>
+      text{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#192949;font-size:18px}
+      .name{font-size:23px;font-weight:700}
+      .sub{fill:#455574}
+      .rpc{fill:#4338ca;font-weight:600}
+      .reg{fill:#076c68;font-weight:600}
+      .solid{stroke:#5046d9;stroke-width:2.5;marker-end:url(#call)}
+      .dashed{stroke:#087e78;stroke-width:2.5;stroke-dasharray:7 5;marker-end:url(#registry)}
+    </style>
+  </defs>
+  <rect width="960" height="526" rx="20" fill="#f7f9fd"/>
+  <rect x="40" y="28" width="310" height="96" rx="14" fill="#fff" stroke="#bdcbe5"/>
+  <text x="195" y="67" class="name">订单微服务</text>
+  <text x="195" y="99" class="sub">orders-example · 18082</text>
+  <rect x="610" y="28" width="310" height="96" rx="14" fill="#e1f6f1" stroke="#7ec8ba"/>
+  <text x="765" y="67" class="name">Nacos</text>
+  <text x="765" y="99" class="sub">服务注册与发现</text>
+  <path d="M350 64H608" class="dashed"/>
+  <text x="480" y="52" class="reg">注册订单服务 · 订阅 IAM</text>
+  <path d="M610 85H352" class="dashed"/>
+  <text x="480" y="113" class="reg">推送可用实例列表</text>
+  <path d="M195 124V211" class="solid"/>
+  <text x="338" y="162" class="rpc">OpenFeign 身份查询</text>
+  <text x="338" y="188" class="sub">负载均衡选择一个实例</text>
+  <path d="M765 213V126" class="dashed"/>
+  <text x="672" y="176" class="reg">注册两个实例</text>
+  <rect x="40" y="213" width="880" height="118" rx="16" fill="#eeedff" stroke="#988ff4"/>
+  <text x="480" y="249" class="name">IAM 身份与权限服务 · iam-service</text>
+  <rect x="77" y="268" width="375" height="44" rx="9" fill="#fff"/>
+  <rect x="508" y="268" width="375" height="44" rx="9" fill="#fff"/>
+  <text x="264" y="297" class="rpc">实例 A · 18081</text>
+  <text x="696" y="297" class="rpc">实例 B · 18083</text>
+  <path d="M480 331V363H250V402" fill="none" class="solid"/>
+  <path d="M480 363H710V402" fill="none" class="solid"/>
+  <rect x="75" y="404" width="350" height="94" rx="14" fill="#fff" stroke="#bdcbe5"/>
+  <rect x="535" y="404" width="350" height="94" rx="14" fill="#fff" stroke="#bdcbe5"/>
+  <text x="250" y="442" class="name">Redis</text>
+  <text x="250" y="474" class="sub">在线会话 · 短信验证码</text>
+  <text x="710" y="442" class="name">MySQL</text>
+  <text x="710" y="474" class="sub">账号 · 角色 · 应用权限</text>
+</svg>

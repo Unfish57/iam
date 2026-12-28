@@ -1,0 +1,23 @@
+# 时间单位为分钟，仅在新签发或续期时应用新时长。
+token:
+  effective-time: 60
+  refresh-time: 15
+sms:
+  code:
+    effective-time: 5
+    limit-time: 1
+iam:
+  authorization-cache:
+    max-users: 4096
+    ttl-minutes: 5
+  login:
+    max-attempts: 5
+    lock-minutes: 10
+security:
+  captcha:
+    enabled: true
+  xss:
+    enabled: true
+logging:
+  level:
+    com.iam: INFO

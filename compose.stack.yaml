@@ -1,0 +1,181 @@
+name: iam-demo
+
+x-service: &service
+  SPRING_PROFILES_ACTIVE: cloud
+  IAM_BIND_ADDRESS: 0.0.0.0
+  NACOS_SERVER_ADDR: nacos:8848
+  NACOS_USERNAME: nacos
+  NACOS_PASSWORD: ${NACOS_PASSWORD:?use scripts/stack.sh}
+  NACOS_CONFIG_GROUP: IAM_LOCAL
+  IAM_RPC_SECRET: ${IAM_RPC_SECRET:?use scripts/stack.sh}
+
+x-iam-env: &iam-env
+  <<: *service
+  IAM_JWT_SECRET: ${IAM_JWT_SECRET:?use scripts/stack.sh}
+  IAM_DB_URL: jdbc:mysql://mysql:3306/iam?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
+  IAM_DB_USER: iam
+  IAM_DB_PASSWORD: ${IAM_DB_PASSWORD:?use scripts/stack.sh}
+  IAM_MINIO_ENDPOINT: http://minio:9000
+  IAM_MINIO_ACCESS_KEY: iam-demo
+  IAM_MINIO_SECRET_KEY: ${IAM_MINIO_SECRET_KEY:?use scripts/stack.sh}
+  IAM_MINIO_CREATE_BUCKET: 'true'
+  IAM_REDIS_HOST: redis
+  IAM_REDIS_PASSWORD: ''
+  IAM_AES_KEY: IamLocalDemoKey1
+  IAM_AES_IV: IamLocalDemoIv01
+  # 仅限隔离演示，禁止用此环境替代生产配置。
+  SMS_ACTIVE_INACTIVE_ENV: cloud
+  IAM_SMS_SIGN: ''
+  IAM_SMS_TEMPLATE: ''
+  IAM_SMS_ACCESS_KEY: ''
+  IAM_SMS_SECRET: ''
+
+x-iam: &iam
+  build: ./deploy/jre
+  user: '1000:1000'
+  working_dir: /tmp
+  command: ['java', '-Duser.home=/tmp', '-Xmx384m', '-jar', '/app.jar']
+  volumes:
+    - ./backend/target/iam-service-1.0.0-SNAPSHOT.jar:/app.jar:ro
+  depends_on:
+    mysql: {condition: service_healthy}
+    redis: {condition: service_healthy}
+    config: {condition: service_completed_successfully}
+  healthcheck:
+    test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:$$SERVER_PORT/actuator/health | grep -q UP']
+    interval: 5s
+    timeout: 4s
+    retries: 30
+
+services:
+  minio:
+    build: ./deploy/storage
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: iam-demo
+      MINIO_ROOT_PASSWORD: ${IAM_MINIO_SECRET_KEY:?use scripts/stack.sh}
+    volumes: [minio-data:/data]
+  mysql:
+    build: ./deploy/mysql
+    environment:
+      MYSQL_DATABASE: iam
+      MYSQL_USER: iam
+      MYSQL_PASSWORD: ${IAM_DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+      MYSQL_ROOT_HOST: localhost
+    volumes:
+      - mysql84:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h127.0.0.1 -uiam -NB iam -e "SELECT 1 FROM sys_auth_version WHERE id=1" | grep -qx 1']
+      interval: 5s
+      timeout: 4s
+      retries: 40
+  redis:
+    build: ./deploy/redis
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes: [redis:/data]
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 10
+  nacos:
+    build: ./deploy/nacos
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: 'true'
+      NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN:?use scripts/stack.sh}
+      NACOS_AUTH_IDENTITY_KEY: iamDemo
+      NACOS_AUTH_IDENTITY_VALUE: ${NACOS_AUTH_IDENTITY_VALUE:?use scripts/stack.sh}
+      JVM_XMS: 256m
+      JVM_XMX: 384m
+    ports: ['127.0.0.1:18088:8080']
+    volumes: [nacos:/home/nacos/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8080/ >/dev/null']
+      interval: 5s
+      timeout: 4s
+      retries: 40
+  config:
+    build: ./deploy/node
+    environment:
+      IAM_COMPOSE: 'yes'
+      NACOS_PASSWORD: ${NACOS_PASSWORD}
+    volumes:
+      - ./scripts/nacos.mjs:/app/scripts/nacos.mjs:ro
+      - ./nacos:/app/nacos:ro
+    command: ['node', '/app/scripts/nacos.mjs', '--init']
+    depends_on:
+      nacos: {condition: service_healthy}
+    restart: on-failure:3
+  iam-a:
+    <<: *iam
+    environment:
+      <<: *iam-env
+      SERVER_PORT: '18081'
+  iam-b:
+    <<: *iam
+    environment:
+      <<: *iam-env
+      SERVER_PORT: '18083'
+  orders:
+    build: ./deploy/jre
+    user: '1000:1000'
+    working_dir: /tmp
+    environment: *service
+    command: ['java', '-Duser.home=/tmp', '-Xmx256m', '-jar', '/orders.jar']
+    volumes:
+      - ./examples/orders/target/orders-example-1.0.0-SNAPSHOT.jar:/orders.jar:ro
+    ports: ['127.0.0.1:18082:18082']
+    depends_on:
+      iam-a: {condition: service_healthy}
+      iam-b: {condition: service_healthy}
+    healthcheck:
+      test: ['CMD-SHELL', 'nc -z 127.0.0.1 18082']
+      interval: 5s
+      retries: 30
+  gateway:
+    build: ./deploy/node
+    user: node
+    environment:
+      IAM_COMPOSE: 'yes'
+    command: ['node', '/app/scripts/serve.mjs']
+    volumes:
+      - ./scripts:/app/scripts:ro
+      - ./examples/shared:/app/examples/shared:ro
+      - ./examples/reports:/app/examples/reports:ro
+      - ./examples/wms:/app/examples/wms:ro
+      - ./frontend/dist:/app/frontend/dist:ro
+    ports:
+      - '127.0.0.1:18080:18080'
+      - '127.0.0.1:18084-18086:18084-18086'
+    depends_on:
+      iam-a: {condition: service_healthy}
+      iam-b: {condition: service_healthy}
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:18080/user/login']
+      interval: 5s
+      retries: 20
+  identity:
+    build: ./deploy/node
+    user: node
+    network_mode: service:gateway
+    environment:
+      IAM_COMPOSE: 'yes'
+      OIDC_REDIS_URL: redis://redis:6379
+    volumes:
+      - ./identity:/app/identity:ro
+      - keys:/home/node
+    command: ['node', '/app/identity/server.mjs']
+    depends_on:
+      gateway: {condition: service_healthy}
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:18084/healthz | grep -Fq ''["A","B"]''']
+      interval: 5s
+      retries: 15
+volumes:
+  minio-data:
+  mysql84:
+  redis:
+  nacos:
+  keys:

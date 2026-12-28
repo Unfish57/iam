@@ -1,0 +1,6 @@
+# 仅用于恢复到全新 MySQL 卷，覆盖默认的 db 目录，避免混入演示数据。
+services:
+  mysql:
+    volumes:
+      - type: tmpfs
+        target: /docker-entrypoint-initdb.d

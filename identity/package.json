@@ -1,0 +1,14 @@
+{
+  "name": "iam-oidc",
+  "private": true,
+  "packageManager": "pnpm@11.29.1",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "oidc-provider": "^9.16.3",
+    "openid-client": "^6.9.1",
+    "redis": "^5.12.5"
+  }
+}
